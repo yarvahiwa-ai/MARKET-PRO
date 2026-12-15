@@ -37,6 +37,28 @@
 .checkout-clear{padding:12px 14px;border-radius:12px}
 @media(max-width:480px){#sellList{grid-template-columns:repeat(2,minmax(0,1fr))}.sales-hero{padding:15px}.checkout-actions{grid-template-columns:1fr}.cart-total strong{font-size:20px}}
 
+
+/* MARKET PRO VIP cashier */
+#sales{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(330px,.92fr);gap:16px;align-items:start}
+#sales .sales-hero{grid-column:1/-1;margin:0;border:1px solid #66532e;border-radius:20px;padding:22px 24px;background:radial-gradient(circle at 12% 0%,#344342 0,#1b2929 38%,#101718 100%);box-shadow:0 12px 30px #11171925;position:relative;overflow:hidden}
+#sales .sales-hero:after{content:"VIP CASHIER";position:absolute;left:22px;top:24px;color:#d6ad5860;font-size:11px;font-weight:bold;letter-spacing:3px;direction:ltr}
+#sales .sales-hero h1{font-size:25px;color:#f4d998;margin:0 0 8px}#sales .sales-hero .muted{color:#d2d8d1;font-size:13px}
+#sales .sales-search{grid-column:1/-1;margin:0;border:1px solid #e1d3b4;border-radius:17px;padding:15px 17px;background:linear-gradient(110deg,#fff,#faf7ef);box-shadow:0 5px 18px #3127130b}
+#sales .sales-search label{color:#67532e;font-weight:bold}#sales .sales-search input{border:1px solid #d8c79e;background:#fffdf8;padding:14px 15px;font-size:16px;border-radius:12px}
+#sales .sales-tools button{background:linear-gradient(135deg,#243333,#111a1b);border:1px solid #9a7a3e;color:#f4d998;border-radius:11px}#sales .sales-tools button.secondary{background:#f4efe2;color:#59451f;border:1px solid #e2d3ad}
+#sales .sales-products{grid-column:1;grid-row:3;margin:0;padding:17px;border:1px solid #ded5c2;border-radius:18px;background:#fff;box-shadow:0 7px 24px #201b100c}
+#sales .sales-products-title{border-bottom:1px solid #eee7d9;padding-bottom:12px}#sales .sales-products-title h2{color:#293333;font-size:17px}#sales .sales-products-title .pill{background:#f6eedb;color:#795b22;border:1px solid #ead8ae}
+#sales #sellList{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:11px}#sales #sellList .product-tile button{min-height:104px;border:1px solid #e5dcc9;border-radius:14px;background:linear-gradient(145deg,#fffefa,#f7f3e9);color:#273333;padding:14px;box-shadow:0 3px 9px #1c171008}#sales #sellList .product-tile strong{font-size:14px;color:#273333}#sales #sellList .product-tile small{color:#766d5d;line-height:1.9}
+#sales .cart-panel{grid-column:2;grid-row:3;position:sticky;top:12px;margin:0;padding:18px;border:1px solid #66532e;border-radius:20px;background:linear-gradient(160deg,#202b2b,#121a1b);color:#f7f2e5;box-shadow:0 12px 30px #11171925}
+#sales .cart-heading{padding-bottom:13px;border-bottom:1px solid #ffffff20}#sales .cart-heading h2{font-size:18px;color:#f1d58d}#sales .cart-count{background:#443921;color:#f1d58d;border:1px solid #80683a}
+#sales .cart-row{border-bottom:1px solid #ffffff18;padding:13px 0}#sales .cart-info strong{color:#fff;font-size:14px}#sales .cart-info small,#sales .cart-row .muted{color:#c4c7bd}
+#sales .cart-qty{background:#f9f5e9;border:1px solid #b99b5a;color:#202727;font-weight:bold;border-radius:9px}#sales .cart-remove{background:#472d2b;color:#ffd1c9}
+#sales .cart-total{background:linear-gradient(120deg,#443820,#2a2b23);border:1px solid #9b7b3f;border-radius:14px;margin:16px 0}#sales .cart-total span{color:#ead9b1}#sales .cart-total strong{color:#ffe3a0;font-size:25px}
+#sales .payment-box{background:#172122;border:1px solid #48504a;border-radius:14px}#sales .payment-box label{color:#e5d7b5}#sales .payment-box input{background:#fdfbf5;border:1px solid #b99b5a;border-radius:10px}
+#sales .checkout-main{background:linear-gradient(135deg,#e5c477,#b78a38);color:#1d211d;border:1px solid #f5dda2;border-radius:12px;box-shadow:0 4px 12px #0003}#sales .checkout-clear{background:#354142;color:#f0dba9;border:1px solid #75613b}
+@media(max-width:800px){#sales{grid-template-columns:1fr}#sales .sales-hero,#sales .sales-search,#sales .sales-products,#sales .cart-panel{grid-column:1;grid-row:auto}#sales .cart-panel{position:static}}
+@media(max-width:480px){#sales .sales-hero{padding:19px 16px}#sales .sales-hero:after{top:14px;left:14px;font-size:9px}#sales #sellList{grid-template-columns:repeat(2,minmax(0,1fr))}#sales .checkout-actions{grid-template-columns:1fr}}
+
 @media print{body *{visibility:hidden!important}#receipt,#receipt *{visibility:visible!important}#receipt{display:block!important;position:absolute;top:0;left:0;width:100%;padding:10px;background:white;color:black}}
 </style></head>
 <body>
