@@ -148,7 +148,7 @@ $('scan').oninput=renderSell;$('scan').onkeydown=e=>{if(e.key==='Enter'){let q=$
 function addCart(id){let p=products.find(x=>x.id===id),c=cart.find(x=>x.id===id);if(!p||p.qty<=0)return msg('کاڵا لە کۆگا نەماوە');if(c){if(c.qty+1>p.qty)return msg('بڕی کۆگا بەس نییە');c.qty++}else cart.push({id,qty:1});renderCart()}
 function renderCart(){let total=0,qty=0;$('cart').innerHTML=cart.map(c=>{let p=products.find(x=>x.id===c.id);if(!p)return'';total+=p.sell*c.qty;qty+=c.qty;return `<div class="cart-row"><div class="cart-info"><strong>${esc(p.name)}</strong><small>${cash(p.sell)} بۆ هەر ${p.unit}</small></div><input class="cart-qty" aria-label="بڕ" type="number" min=".001" step="any" value="${c.qty}" onchange="setCart('${c.id}',this.value)"><span class="muted">${p.unit}</span><button class="danger cart-remove" aria-label="سڕینەوە" onclick="cart=cart.filter(x=>x.id!=='${c.id}');renderCart()">×</button></div>`}).join('')||'<div class="empty">🧺 سەبەتە بەتاڵە — کاڵایەک هەڵبژێرە بۆ دەستپێکردنی فرۆشتن.</div>';$('total').textContent=fmt(total);$('cartCount').textContent=fmt(cart.length)+' جۆر کاڵا';}
 function setCart(id,v){let p=products.find(x=>x.id===id),c=cart.find(x=>x.id===id),q=+v;if(q<=0){cart=cart.filter(x=>x.id!==id)}else if(q>p.qty){msg('بڕی کۆگا بەس نییە');c.qty=p.qty}else c.qty=q;renderCart()}
-function checkout(){if(!cart.length)return msg('سەبەتە بەتاڵە');let lines=[],total=0,cost=0;for(let c of cart){let p=products.find(x=>x.id===c.id);if(!p||c.qty>p.qty)return msg('بڕی کاڵا بەس نییە');lines.push({id:p.id,name:p.name,unit:p.unit,qty:c.qty,price:p.sell,buy:p.buy});total+=p.sell*c.qty;cost+=p.buy*c.qty}let gross=total,discount=+$('saleDiscount').value||0;if(discount<0||discount>gross)return msg('داشکاندن نادروستە');total=gross-discount;let paid=$('paid').value===''?total:+$('paid').value;if(paid>total||paid<0)return msg('پارەی وەرگیراو نابێت لە کۆی فرۆشتن زیاتر بێت');let due=total-paid,buyer=$('buyer').value.trim();if(due>0&&!buyer)return msg('بۆ فرۆشتنی بە قەرز ناوی کڕیار بنووسە');lines.forEach(l=>products.find(p=>p.id===l.id).qty-=l.qty);let s={id:Date.now(),date:date(),total,paid,due,buyer,profit:total-cost-discount,discount,lines};sales.unshift(s);if(due)debts.push({id:Date.now()+'d',type:'customer',name:buyer,amount:due,paid:0,note:'قەرزی فرۆشتن #'+s.id,date:date()});save();cart=[];$('paid').value='';$('buyer').value='';$('saleDiscount').value='0';receipt(s);show('history');window.print()}
+function checkout(){if(!cart.length)return msg('سەبەتە بەتاڵە');let lines=[],total=0,cost=0;for(let c of cart){let p=products.find(x=>x.id===c.id);if(!p||c.qty>p.qty)return msg('بڕی کاڵا بەس نییە');lines.push({id:p.id,name:p.name,unit:p.unit,qty:c.qty,price:p.sell,buy:p.buy});total+=p.sell*c.qty;cost+=p.buy*c.qty}let gross=total,discount=+$('saleDiscount').value||0;if(discount<0||discount>gross)return msg('داشکاندن نادروستە');total=gross-discount;let paid=$('paid').value===''?total:+$('paid').value;if(paid>total||paid<0)return msg('پارەی وەرگیراو نابێت لە کۆی فرۆشتن زیاتر بێت');let due=total-paid,buyer=$('buyer').value.trim();if(due>0&&!buyer)return msg('بۆ فرۆشتنی بە قەرز ناوی کڕیار بنووسە');lines.forEach(l=>products.find(p=>p.id===l.id).qty-=l.qty);let s={id:Date.now(),date:date(),total,paid,due,buyer,profit:total-cost-discount,discount,lines,cashierId:activeStaff?.id||null,cashierName:activeStaff?.name||'نەناسراو'};sales.unshift(s);if(due)debts.push({id:Date.now()+'d',type:'customer',name:buyer,amount:due,paid:0,note:'قەرزی فرۆشتن #'+s.id,date:date()});save();cart=[];$('paid').value='';$('buyer').value='';$('saleDiscount').value='0';receipt(s);show('history');window.print()}
 function receipt(s){$('receipt').style.display='block';$('receipt').innerHTML=`<div style="font-family:Tahoma;text-align:center"><h2>MARKET PRO</h2><p>وەسڵی ژمارە ${s.id}</p><p>${esc(s.date)}</p><hr>${s.lines.map(l=>`<p>${esc(l.name)} ${fmt(l.qty)} ${l.unit} × ${cash(l.price)} = ${cash(l.qty*l.price)}</p>`).join('')}<hr><p>کۆی گشتی: ${cash(s.total)}</p><p>وەرگیراو: ${cash(s.paid)}</p><p>قەرز: ${cash(s.due)}</p><p>سوپاس بۆ کڕینتان</p></div>`}
 function renderHistory(){$('saleRows').innerHTML=sales.map(s=>`<tr><td>${s.id}</td><td>${esc(s.date)}</td><td>${cash(s.total)}</td><td>${cash(s.paid)}</td><td>${cash(s.due)}</td><td>${cash(s.profit)}</td><td><button class="secondary" onclick="receipt(sales.find(x=>x.id===${s.id}));window.print()">چاپ</button> <button class="secondary" onclick="shareReceipt(${s.id})">WhatsApp</button></td></tr>`).join('');$('saleEmpty').style.display=sales.length?'none':'block'}
 $('expenseForm').onsubmit=e=>{e.preventDefault();expenses.unshift({name:$('exName').value.trim(),amount:+$('exAmount').value,note:$('exNote').value,date:date()});save();e.target.reset();msg('خەرجی تۆمار کرا')};
@@ -364,7 +364,84 @@ function printProductLabels(){
   const w=window.open('','_blank');
   if(!w)return msg('ڕێگە بە پەنجەرەی چاپ بدە');
   const rows=products.map(p=>'<div class="tag"><b>'+esc(p.name)+'</b><div class="price">'+cash(p.sell)+'</div><div>'+esc(p.barcode||'—')+'</div><small>MARKET PRO</small></div>').join('');
-  w.document.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>لیبڵی کاڵاکان</title><style>body{font-family:Tahoma;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tag{border:1px dashed #555;padding:12px;text-align:center;break-inside:avoid}.price{font-size:19px;font-weight:bold;margin:8px}</style></head><body>'+rows+'</body></html>');
+  w.document.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>لیبڵی کاڵاکان</title><style>body{font-family:Tahoma;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tag{border:1px dashed #555;padding:12px;text-align:center;break-inside:avoid}.price{font-size:19px;font-weight:bold;margin:8px}</style></head><body>'+rows+'
+<script>
+/* MARKET PRO v26: price alerts, staff performance, product profitability */
+(function(){
+ const PRICE_KEY='mp_price_history_v1';
+ let priceHistory=[];try{priceHistory=JSON.parse(localStorage.getItem(PRICE_KEY)||'[]')}catch(e){}
+ const oldProductSubmit=$('pForm').onsubmit;
+ $('pForm').onsubmit=function(e){
+   const id=$('pid').value;
+   const previous=id?products.find(p=>String(p.id)===String(id)):null;
+   const nextBuy=Number($('pbuy').value||0),nextSell=Number($('psell').value||0);
+   const changes=[];
+   if(previous){
+     if(Number(previous.buy)!==nextBuy)changes.push({field:'نرخی کڕین',old:Number(previous.buy||0),value:nextBuy});
+     if(Number(previous.sell)!==nextSell)changes.push({field:'نرخی فرۆشتن',old:Number(previous.sell||0),value:nextSell});
+   }
+   oldProductSubmit.call(this,e);
+   if(changes.length){
+     const item=products.find(p=>String(p.id)===String(id));
+     changes.forEach(c=>priceHistory.unshift({id:Date.now()+Math.random(),productId:id,name:item?.name||previous.name,field:c.field,old:c.old,value:c.value,date:date()}));
+     priceHistory=priceHistory.slice(0,300);
+     localStorage.setItem(PRICE_KEY,JSON.stringify(priceHistory));
+     renderPriceAlerts();
+     msg('گۆڕانی نرخ تۆمار کرا و ئاگادارکردنەوە نوێکرایەوە');
+   }
+ };
+ function renderPriceAlerts(){
+   let box=$('priceAlerts');
+   if(!box){
+     box=document.createElement('div');box.id='priceAlerts';box.className='panel';
+     box.innerHTML='<div class="head"><h2>🔔 ئاگادارکردنەوەی گۆڕانی نرخ</h2><button class="secondary" type="button" id="clearPriceHistory">پاککردنەوەی مێژوو</button></div><div id="priceAlertRows"></div>';
+     const page=$('products');const form=page?.querySelector('.box');if(form)form.after(box);
+     $('clearPriceHistory').onclick=()=>{if(confirm('مێژووی گۆڕانی نرخ بسڕدرێتەوە؟')){priceHistory=[];localStorage.setItem(PRICE_KEY,'[]');renderPriceAlerts()}};
+   }
+   $('priceAlertRows').innerHTML=priceHistory.slice(0,30).map(x=>'<div style="padding:9px 0;border-bottom:1px solid var(--line)"><b>'+esc(x.name)+'</b> — '+esc(x.field)+'<br><span class="muted">'+cash(x.old)+' ← '+cash(x.value)+' · '+esc(x.date)+'</span></div>').join('')||'<div class="empty">هێشتا هیچ گۆڕانکارییەکی نرخ تۆمار نەکراوە.</div>';
+ }
+ const previousReport=renderReport;
+ renderReport=function(){
+   previousReport();
+   const from=$('reportFrom').value,to=$('reportTo').value;
+   const list=sales.filter(x=>(!from||dateKey(x.date)>=from)&&(!to||dateKey(x.date)<=to));
+   const byStaff={};
+   list.forEach(x=>{
+     const key=String(x.cashierId??'unknown');
+     if(!byStaff[key])byStaff[key]={name:x.cashierName||'کارمەندی پێشوو / نەناسراو',count:0,revenue:0,profit:0};
+     byStaff[key].count++;byStaff[key].revenue+=Number(x.total||0);byStaff[key].profit+=Number(x.profit||0);
+   });
+   const staffRows=Object.values(byStaff).sort((a,b)=>b.revenue-a.revenue);
+   const byProduct={};
+   list.forEach(sale=>{
+     const lines=sale.lines||[];
+     const gross=lines.reduce((n,l)=>n+Number(l.qty||0)*Number(l.price||0),0);
+     lines.forEach(l=>{
+       const id=String(l.id??l.name),qty=Number(l.qty||0),lineGross=qty*Number(l.price||0);
+       if(!byProduct[id])byProduct[id]={name:l.name||'کاڵا',sold:0,returned:0,revenue:0,cost:0,refund:0,profit:0};
+       const row=byProduct[id],discountShare=gross>0?Number(sale.discount||0)*lineGross/gross:0;
+       const returned=returns.filter(r=>String(r.saleId)===String(sale.id)&&String(r.productId)===String(l.id)).reduce((n,r)=>n+Number(r.qty||0),0);
+       const refund=returns.filter(r=>String(r.saleId)===String(sale.id)&&String(r.productId)===String(l.id)).reduce((n,r)=>n+Number(r.amount||0),0);
+       row.sold+=qty;row.returned+=returned;
+       row.revenue+=lineGross-discountShare-refund;
+       row.cost+=Math.max(0,qty-returned)*Number(l.buy||0);
+       row.refund+=refund;
+     });
+   });
+   Object.values(byProduct).forEach(x=>x.profit=x.revenue-x.cost);
+   const productRows=Object.values(byProduct).sort((a,b)=>b.profit-a.profit);
+   const host=$('reportBox');
+   host.insertAdjacentHTML('beforeend',
+    '<h2 style="margin-top:22px">👨‍💼 ڕاپۆرتی کارمەندان</h2><div class="tablewrap"><table><thead><tr><th>کارمەند</th><th>ژمارەی فرۆشتن</th><th>کۆی فرۆشتن</th><th>قازانج</th></tr></thead><tbody>'+
+    (staffRows.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+fmt(x.count)+'</td><td>'+cash(x.revenue)+'</td><td>'+cash(x.profit)+'</td></tr>').join('')||'<tr><td colspan="4">لەو ماوەیەدا فرۆشتن نییە</td></tr>')+
+    '</tbody></table></div><h2 style="margin-top:22px">💹 قازانجی ڕاستەقینەی هەر کاڵا</h2><p class="muted">داشکاندنی فاکتوور بە پێی بەهای هەر کاڵا دابەش کراوە؛ گەڕاندنەوەکان وەک پارەی گەڕاوە و کۆستی کاڵای گەڕاوە لەبەرچاو گیراون.</p><div class="tablewrap"><table><thead><tr><th>کاڵا</th><th>فرۆشراو</th><th>گەڕاوە</th><th>قازانجی ڕاستەقینە</th></tr></thead><tbody>'+
+    (productRows.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+fmt(x.sold)+'</td><td>'+fmt(x.returned)+'</td><td><b>'+cash(x.profit)+'</b></td></tr>').join('')||'<tr><td colspan="4">کاڵای فرۆشراو نییە</td></tr>')+
+    '</tbody></table></div>');
+ };
+ window.addEventListener('DOMContentLoaded',renderPriceAlerts);
+})();
+</script>
+</body></html>');
   w.document.close();w.focus();setTimeout(()=>w.print(),300);
 }
 (function(){
