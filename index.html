@@ -85,7 +85,7 @@ function renderAll(){renderProducts();renderHistory();renderFinance();renderDebt
 function net(){ $('net').textContent=navigator.onLine?'● ئۆنلاین':'● ئۆفلاین — داتا لە ئامێرەکە پاشەکەوت دەبێت'}addEventListener('online',net);addEventListener('offline',net);net();renderAll();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://unpkg.com/@zxing/browser@0.1.5/umd/index.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
 <script>
 let barcodeReader=null, barcodeControls=null, lastCameraCode='', lastCameraAt=0;
 async function startCameraScan(){
