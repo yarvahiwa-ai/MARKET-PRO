@@ -3,8 +3,16 @@
   "short_name": "MARKET PRO",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f3f7f4",
-  "theme_color": "#14532d",
+  "background_color": "#090909",
+  "theme_color": "#090909",
   "lang": "ckb",
-  "dir": "rtl"
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "./market-pro-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
