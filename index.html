@@ -364,8 +364,55 @@ function printProductLabels(){
   const w=window.open('','_blank');
   if(!w)return msg('ڕێگە بە پەنجەرەی چاپ بدە');
   const rows=products.map(p=>'<div class="tag"><b>'+esc(p.name)+'</b><div class="price">'+cash(p.sell)+'</div><div>'+esc(p.barcode||'—')+'</div><small>MARKET PRO</small></div>').join('');
-  w.document.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>لیبڵی کاڵاکان</title><style>body{font-family:Tahoma;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tag{border:1px dashed #555;padding:12px;text-align:center;break-inside:avoid}.price{font-size:19px;font-weight:bold;margin:8px}</style></head><body>'+rows+'
-<script>
+  w.document.open();
+  w.document.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>لیبڵی کاڵاکان</title><style>body{font-family:Tahoma;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tag{border:1px dashed #555;padding:12px;text-align:center;break-inside:avoid}.price{font-size:19px;font-weight:bold;margin:8px}</style></head><body>'+rows+'</body></html>');
+  w.document.close();w.focus();setTimeout(()=>w.print(),300);
+}
+(function(){
+ const style=document.createElement('style');
+ style.textContent='#advCat,#advWarehouse,#advStock{max-width:190px;border:1px solid #b99b5a;border-radius:9px;padding:9px;background:#fffdf7}.report-share{margin:8px 0;background:linear-gradient(135deg,#176b42,#0c4b30)}';
+ document.head.appendChild(style);
+ const originalRenderProducts=renderProducts;
+ function fillAdvancedFilters(){
+  const cat=$('advCat'),wh=$('advWarehouse');if(!cat||!wh)return;
+  const cv=cat.value,wv=wh.value;
+  cat.innerHTML='<option value="">هەموو بەشەکان</option>'+[...new Set(products.map(p=>p.cat).filter(Boolean))].sort().map(x=>'<option>'+esc(x)+'</option>').join('');
+  wh.innerHTML='<option value="">هەموو کۆگاکان</option>'+[...new Set(products.map(p=>p.warehouse).filter(Boolean))].sort().map(x=>'<option>'+esc(x)+'</option>').join('');
+  cat.value=cv;wh.value=wv;
+ }
+ renderProducts=function(){
+  fillAdvancedFilters();
+  const all=products,cat=$('advCat')?.value||'',wh=$('advWarehouse')?.value||'',st=$('advStock')?.value||'';
+  products=all.filter(p=>(!cat||p.cat===cat)&&(!wh||p.warehouse===wh)&&(!st||(st==='low'?p.qty<=p.min:st==='zero'?p.qty<=0:p.qty>0)));
+  try{originalRenderProducts()}finally{products=all}
+ };
+ ['advCat','advWarehouse','advStock'].forEach(id=>$(id)?.addEventListener('change',renderProducts));
+ const originalRenderReport=renderReport;
+ renderReport=function(){
+  originalRenderReport();
+  if(!$('reportShare')){const b=document.createElement('button');b.id='reportShare';b.className='report-share';b.textContent='📲 ناردنی پوختەی ڕاپۆرت بۆ WhatsApp';b.onclick=shareMarketReport;$('reportBox').prepend(b)}
+ };
+ window.shareMarketReport=function(){
+  const from=$('reportFrom').value||'لە سەرەتای تۆمارەکان',to=$('reportTo').value||'تا ئێستا';
+  const ss=sales.filter(x=>(!$('reportFrom').value||dateKey(x.date)>=$('reportFrom').value)&&(!$('reportTo').value||dateKey(x.date)<=$('reportTo').value));
+  const ee=expenses.filter(x=>(!$('reportFrom').value||dateKey(x.date)>=$('reportFrom').value)&&(!$('reportTo').value||dateKey(x.date)<=$('reportTo').value));
+  const ret=returns.filter(x=>(!$('reportFrom').value||dateKey(x.date)>=$('reportFrom').value)&&(!$('reportTo').value||dateKey(x.date)<=$('reportTo').value)).reduce((a,x)=>a+Number(x.amount||0),0);
+  const revenue=ss.reduce((a,x)=>a+Number(x.total||0),0),profit=ss.reduce((a,x)=>a+Number(x.profit||0),0),expense=ee.reduce((a,x)=>a+Number(x.amount||0),0);
+  const text='📊 MARKET PRO — پوختەی ڕاپۆرت\\nماوە: '+from+' — '+to+'\\nژمارەی فرۆشتن: '+ss.length+'\\nکۆی فرۆشتن: '+cash(revenue)+'\\nقازانج: '+cash(profit)+'\\nخەرجی: '+cash(expense)+'\\nگەڕاوە: '+cash(ret)+'\\nقازانجی دوای خەرجی و گەڕاوە: '+cash(profit-expense-ret);
+  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+ };
+})();
+function playMarketTone(freq){try{const C=window.AudioContext||window.webkitAudioContext,c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=freq;g.gain.setValueAtTime(.001,c.currentTime);g.gain.exponentialRampToValueAtTime(.12,c.currentTime+.03);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.25);o.start();o.stop(c.currentTime+.26);o.onended=()=>c.close()}catch(e){}}
+function toggleCashierMode(){document.body.classList.toggle('cashier-mode');msg(document.body.classList.contains('cashier-mode')?'شاشەی فرۆشیار چالاکە':'گەڕایتەوە بۆ شاشەی ئاسایی')}
+const oldCheckoutForSound=checkout;
+checkout=function(){const before=sales.length;oldCheckoutForSound();if(sales.length>before){playMarketTone(880);if(products.some(p=>p.qty<=p.min))setTimeout(()=>playMarketTone(440),180)}};
+const oldReceiptVIP=receipt;
+receipt=function(s){$('receipt').style.display='block';$('receipt').innerHTML='<div class="vip-ticket"><div style="font-size:38px">🏪</div><h2 style="color:#76551d;font-size:25px;margin:4px">MARKET PRO</h2><small style="letter-spacing:3px;color:#9a783c">VIP MARKET RECEIPT</small><hr><p>وەسڵی ژمارە '+s.id+'</p><p>'+esc(s.date)+'</p><hr>'+(s.lines||[]).map(l=>'<p style="text-align:right">'+esc(l.name)+' × '+fmt(l.qty)+' = '+cash(l.qty*l.price)+'</p>').join('')+'<hr><p>کۆی گشتی: <b>'+cash(s.total)+'</b></p><p>وەرگیراو: '+cash(s.paid)+'</p><p>قەرز: '+cash(s.due)+'</p><p style="color:#76551d;font-weight:bold">سوپاس بۆ کڕینتان ✨</p></div>'};
+function remindCustomerDebt(id){const d=debts.find(x=>String(x.id)===String(id));if(!d||d.type!=='customer')return;const phone=prompt('ژمارەی مۆبایلی کڕیار بە کۆدی وڵات بنووسە، بێ +');if(!phone)return;const n=phone.replace(/[^0-9]/g,'');if(n.length<8)return alert('ژمارە نادروستە');const text='بەڕێز '+d.name+'، بیرخستنەوەی قەرزی ماوەی '+cash(d.amount-d.paid)+' لە MARKET PRO. سوپاس.';window.open('https://wa.me/'+n+'?text='+encodeURIComponent(text),'_blank')}
+const oldRenderDebtsVIP=renderDebts;
+renderDebts=function(){oldRenderDebtsVIP();document.querySelectorAll('#debtRows tr').forEach((tr,i)=>{const d=debts[i];if(d&&d.type==='customer'&&!tr.querySelector('.debt-remind')){const cell=tr.children[4];if(cell){const b=document.createElement('button');b.className='secondary debt-remind';b.textContent='📲 بیرخستنەوە';b.onclick=()=>remindCustomerDebt(d.id);cell.appendChild(b)}}})};
+window.addEventListener('DOMContentLoaded',()=>{const nav=document.querySelector('nav'),main=document.querySelector('main'),phead=document.querySelector('#products .head');if(nav&&!document.querySelector('[data-p="trash"]')){const b=document.createElement('button');b.dataset.p='trash';b.textContent='🗑️ سەبەتەی سڕاوەکان';b.onclick=()=>show('trash');nav.appendChild(b)}if(main&&!document.getElementById('trash')){const sec=document.createElement('section');sec.id='trash';sec.className='page';sec.innerHTML='<div class="head"><h1>🗑️ سەبەتەی سڕاوەکان</h1><button class="secondary" onclick="show(\'products\')">گەڕانەوە</button></div><div class="panel"><div id="trashRows"></div></div>';main.appendChild(sec)}if(phead&&!phead.querySelector('.label-print')){const b=document.createElement('button');b.className='label-print';b.textContent='🏷️ چاپی لیبڵ';b.onclick=printProductLabels;phead.appendChild(b);const t=document.createElement('button');t.className='secondary';t.textContent='🗑️ سڕاوەکان';t.onclick=()=>show('trash');phead.appendChild(t)}const hero=document.querySelector('#sales .sales-hero');if(hero&&!hero.querySelector('.cashier-toggle')){const b=document.createElement('button');b.className='cashier-toggle';b.textContent='⛶ شاشەی تایبەتی فرۆشیار';b.onclick=toggleCashierMode;hero.appendChild(b)}renderTrashPage()});
+</script><script>
 /* MARKET PRO v26: price alerts, staff performance, product profitability */
 (function(){
  const PRICE_KEY='mp_price_history_v1';
@@ -441,51 +488,4 @@ function printProductLabels(){
  window.addEventListener('DOMContentLoaded',renderPriceAlerts);
 })();
 </script>
-</body></html>');
-  w.document.close();w.focus();setTimeout(()=>w.print(),300);
-}
-(function(){
- const style=document.createElement('style');
- style.textContent='#advCat,#advWarehouse,#advStock{max-width:190px;border:1px solid #b99b5a;border-radius:9px;padding:9px;background:#fffdf7}.report-share{margin:8px 0;background:linear-gradient(135deg,#176b42,#0c4b30)}';
- document.head.appendChild(style);
- const originalRenderProducts=renderProducts;
- function fillAdvancedFilters(){
-  const cat=$('advCat'),wh=$('advWarehouse');if(!cat||!wh)return;
-  const cv=cat.value,wv=wh.value;
-  cat.innerHTML='<option value="">هەموو بەشەکان</option>'+[...new Set(products.map(p=>p.cat).filter(Boolean))].sort().map(x=>'<option>'+esc(x)+'</option>').join('');
-  wh.innerHTML='<option value="">هەموو کۆگاکان</option>'+[...new Set(products.map(p=>p.warehouse).filter(Boolean))].sort().map(x=>'<option>'+esc(x)+'</option>').join('');
-  cat.value=cv;wh.value=wv;
- }
- renderProducts=function(){
-  fillAdvancedFilters();
-  const all=products,cat=$('advCat')?.value||'',wh=$('advWarehouse')?.value||'',st=$('advStock')?.value||'';
-  products=all.filter(p=>(!cat||p.cat===cat)&&(!wh||p.warehouse===wh)&&(!st||(st==='low'?p.qty<=p.min:st==='zero'?p.qty<=0:p.qty>0)));
-  try{originalRenderProducts()}finally{products=all}
- };
- ['advCat','advWarehouse','advStock'].forEach(id=>$(id)?.addEventListener('change',renderProducts));
- const originalRenderReport=renderReport;
- renderReport=function(){
-  originalRenderReport();
-  if(!$('reportShare')){const b=document.createElement('button');b.id='reportShare';b.className='report-share';b.textContent='📲 ناردنی پوختەی ڕاپۆرت بۆ WhatsApp';b.onclick=shareMarketReport;$('reportBox').prepend(b)}
- };
- window.shareMarketReport=function(){
-  const from=$('reportFrom').value||'لە سەرەتای تۆمارەکان',to=$('reportTo').value||'تا ئێستا';
-  const ss=sales.filter(x=>(!$('reportFrom').value||dateKey(x.date)>=$('reportFrom').value)&&(!$('reportTo').value||dateKey(x.date)<=$('reportTo').value));
-  const ee=expenses.filter(x=>(!$('reportFrom').value||dateKey(x.date)>=$('reportFrom').value)&&(!$('reportTo').value||dateKey(x.date)<=$('reportTo').value));
-  const ret=returns.filter(x=>(!$('reportFrom').value||dateKey(x.date)>=$('reportFrom').value)&&(!$('reportTo').value||dateKey(x.date)<=$('reportTo').value)).reduce((a,x)=>a+Number(x.amount||0),0);
-  const revenue=ss.reduce((a,x)=>a+Number(x.total||0),0),profit=ss.reduce((a,x)=>a+Number(x.profit||0),0),expense=ee.reduce((a,x)=>a+Number(x.amount||0),0);
-  const text='📊 MARKET PRO — پوختەی ڕاپۆرت\\nماوە: '+from+' — '+to+'\\nژمارەی فرۆشتن: '+ss.length+'\\nکۆی فرۆشتن: '+cash(revenue)+'\\nقازانج: '+cash(profit)+'\\nخەرجی: '+cash(expense)+'\\nگەڕاوە: '+cash(ret)+'\\nقازانجی دوای خەرجی و گەڕاوە: '+cash(profit-expense-ret);
-  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
- };
-})();
-function playMarketTone(freq){try{const C=window.AudioContext||window.webkitAudioContext,c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=freq;g.gain.setValueAtTime(.001,c.currentTime);g.gain.exponentialRampToValueAtTime(.12,c.currentTime+.03);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.25);o.start();o.stop(c.currentTime+.26);o.onended=()=>c.close()}catch(e){}}
-function toggleCashierMode(){document.body.classList.toggle('cashier-mode');msg(document.body.classList.contains('cashier-mode')?'شاشەی فرۆشیار چالاکە':'گەڕایتەوە بۆ شاشەی ئاسایی')}
-const oldCheckoutForSound=checkout;
-checkout=function(){const before=sales.length;oldCheckoutForSound();if(sales.length>before){playMarketTone(880);if(products.some(p=>p.qty<=p.min))setTimeout(()=>playMarketTone(440),180)}};
-const oldReceiptVIP=receipt;
-receipt=function(s){$('receipt').style.display='block';$('receipt').innerHTML='<div class="vip-ticket"><div style="font-size:38px">🏪</div><h2 style="color:#76551d;font-size:25px;margin:4px">MARKET PRO</h2><small style="letter-spacing:3px;color:#9a783c">VIP MARKET RECEIPT</small><hr><p>وەسڵی ژمارە '+s.id+'</p><p>'+esc(s.date)+'</p><hr>'+(s.lines||[]).map(l=>'<p style="text-align:right">'+esc(l.name)+' × '+fmt(l.qty)+' = '+cash(l.qty*l.price)+'</p>').join('')+'<hr><p>کۆی گشتی: <b>'+cash(s.total)+'</b></p><p>وەرگیراو: '+cash(s.paid)+'</p><p>قەرز: '+cash(s.due)+'</p><p style="color:#76551d;font-weight:bold">سوپاس بۆ کڕینتان ✨</p></div>'};
-function remindCustomerDebt(id){const d=debts.find(x=>String(x.id)===String(id));if(!d||d.type!=='customer')return;const phone=prompt('ژمارەی مۆبایلی کڕیار بە کۆدی وڵات بنووسە، بێ +');if(!phone)return;const n=phone.replace(/[^0-9]/g,'');if(n.length<8)return alert('ژمارە نادروستە');const text='بەڕێز '+d.name+'، بیرخستنەوەی قەرزی ماوەی '+cash(d.amount-d.paid)+' لە MARKET PRO. سوپاس.';window.open('https://wa.me/'+n+'?text='+encodeURIComponent(text),'_blank')}
-const oldRenderDebtsVIP=renderDebts;
-renderDebts=function(){oldRenderDebtsVIP();document.querySelectorAll('#debtRows tr').forEach((tr,i)=>{const d=debts[i];if(d&&d.type==='customer'&&!tr.querySelector('.debt-remind')){const cell=tr.children[4];if(cell){const b=document.createElement('button');b.className='secondary debt-remind';b.textContent='📲 بیرخستنەوە';b.onclick=()=>remindCustomerDebt(d.id);cell.appendChild(b)}}})};
-window.addEventListener('DOMContentLoaded',()=>{const nav=document.querySelector('nav'),main=document.querySelector('main'),phead=document.querySelector('#products .head');if(nav&&!document.querySelector('[data-p="trash"]')){const b=document.createElement('button');b.dataset.p='trash';b.textContent='🗑️ سەبەتەی سڕاوەکان';b.onclick=()=>show('trash');nav.appendChild(b)}if(main&&!document.getElementById('trash')){const sec=document.createElement('section');sec.id='trash';sec.className='page';sec.innerHTML='<div class="head"><h1>🗑️ سەبەتەی سڕاوەکان</h1><button class="secondary" onclick="show(\'products\')">گەڕانەوە</button></div><div class="panel"><div id="trashRows"></div></div>';main.appendChild(sec)}if(phead&&!phead.querySelector('.label-print')){const b=document.createElement('button');b.className='label-print';b.textContent='🏷️ چاپی لیبڵ';b.onclick=printProductLabels;phead.appendChild(b);const t=document.createElement('button');t.className='secondary';t.textContent='🗑️ سڕاوەکان';t.onclick=()=>show('trash');phead.appendChild(t)}const hero=document.querySelector('#sales .sales-hero');if(hero&&!hero.querySelector('.cashier-toggle')){const b=document.createElement('button');b.className='cashier-toggle';b.textContent='⛶ شاشەی تایبەتی فرۆشیار';b.onclick=toggleCashierMode;hero.appendChild(b)}renderTrashPage()});
-</script></body></html>
+</body></html>
