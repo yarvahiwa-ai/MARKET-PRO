@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ckb" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14532d"><meta name="manifest" href="manifest.webmanifest"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><title>MARKET PRO</title>
+<style>
+:root{--g:#14532d;--g2:#198754;--bg:#f3f7f4;--ink:#17251c;--muted:#68786d;--line:#e1eae3;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}header{background:var(--g);color:white;padding:15px 20px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.brand{font-size:22px;font-weight:bold}.sub,small{font-size:12px;opacity:.8}.layout{max-width:1250px;margin:auto;padding:15px;display:grid;grid-template-columns:190px 1fr;gap:14px}nav,.panel,.box,.stat{background:white;border:1px solid var(--line);border-radius:13px}nav{padding:9px;height:max-content;position:sticky;top:10px}nav button{display:block;width:100%;text-align:right;background:transparent;color:var(--ink);margin:3px 0}nav button.active{background:#eaf5ed;color:var(--g)}button{border:0;border-radius:8px;padding:10px 13px;background:var(--g2);color:white;font:inherit;font-weight:bold;cursor:pointer}button.secondary{background:#eaf5ed;color:var(--g)}button.danger{background:#fff0ef;color:var(--red)}main{min-width:0}.page{display:none}.page.active{display:block}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 14px}h1{font-size:21px;margin:0 0 5px}h2{font-size:16px;margin:0 0 12px}.muted{font-size:12px;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:13px}.stat{padding:13px}.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:20px;margin-top:7px}.box,.panel{padding:15px;margin-bottom:13px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}input,select{width:100%;padding:10px;border:1px solid #d6e2d9;border-radius:8px;font:inherit;background:white;min-width:0}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.toolbar input{max-width:320px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line);font-size:12px}th{background:#f7faf8;color:var(--muted)}.empty{text-align:center;padding:20px;color:var(--muted);font-size:13px}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf5ed;color:var(--g);font-size:11px}.pill.warn{background:#fff1df;color:#9a5700}.notice{background:#eaf5ed;border:1px solid #cfe5d5;border-radius:10px;padding:11px;font-size:12px;line-height:1.8;margin-top:12px}.toast{display:none;position:fixed;bottom:15px;left:15px;background:#173b24;color:white;padding:12px;border-radius:9px;z-index:9}.inline{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.inline>div{flex:1;min-width:130px}.sum{font-size:20px;font-weight:bold;margin:12px 0}
+@media(max-width:800px){.layout{grid-template-columns:1fr;padding:9px}nav{position:static;display:flex;overflow:auto;gap:3px}nav button{white-space:nowrap;width:auto}.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:480px){.grid,.stats{grid-template-columns:1fr 1fr}.stat strong{font-size:17px}}
+@media print{body *{visibility:hidden!important}#receipt,#receipt *{visibility:visible!important}#receipt{display:block!important;position:absolute;top:0;left:0;width:100%;padding:10px;background:white;color:black}}
+</style></head>
+<body>
+<header><div><div class="brand">🏪 MARKET PRO</div><div class="sub">سیستەمی بەڕێوەبردنی مارکێت</div></div><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap"><button class="secondary" style="background:#fff;color:#14532d" onclick="openSync()">☁️ هاوکاتکردن</button><button class="secondary" style="background:#fff;color:#14532d" onclick="backupData()">⬇️ پاشەکەوت</button><div id="net" class="sub">● ئۆفلاین/ئۆنلاین</div></div></header>
+<div id="syncPanel" style="display:none;position:fixed;inset:0;background:#0008;z-index:20;padding:16px;overflow:auto">
+      <div class="panel" style="max-width:520px;margin:35px auto;padding:20px">
+        <div class="head"><h2>☁️ هاوکاتکردنی MARKET PRO</h2><button class="danger" onclick="closeSync()">داخستن</button></div>
+        <p class="muted" style="line-height:1.8">ئەم بەشە داتاکانت لە نێوان ئامێرەکان هاوکات دەکات. پێویستە پڕۆژەی Supabase دروست بکرێت و زانیارییەکانی لێرە دابنرێت. تا ئەو کاتە سیستەمەکە لە هەمان ئامێر ئۆفلاین کار دەکات.</p>
+        <label>Supabase Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co" dir="ltr">
+        <label style="margin-top:10px">Supabase Anon / Publishable Key</label><input id="sbKey" placeholder="eyJ..." dir="ltr">
+        <label style="margin-top:10px">ئیمەیڵ</label><input id="sbEmail" type="email" placeholder="name@example.com" dir="ltr">
+        <label style="margin-top:10px">وشەی نهێنی</label><input id="sbPassword" type="password" placeholder="وشەی نهێنی">
+        <div class="toolbar" style="margin-top:14px">
+          <button onclick="saveCloudSettings()">پاشەکەوتکردنی ڕێکخستن</button>
+          <button class="secondary" onclick="cloudAuth('signup')">دروستکردنی هەژمار</button>
+          <button class="secondary" onclick="cloudAuth('login')">چوونەژوورەوە</button>
+          <button onclick="syncNow()">هاوکاتکردنی ئێستا</button>
+          <button class="danger" onclick="cloudLogout()">چوونەدەرەوە</button>
+        </div>
+        <div id="syncStatus" class="notice">هێشتا پەیوەندی بە کلاودەوە نەکراوە.</div>
+      </div>
+    </div>
+    <div class="layout"><nav>
+<button class="active" data-p="home">🏠 سەرەکی</button><button data-p="products">📦 کاڵاکان</button><button data-p="sales">🛒 فرۆشتن</button><button data-p="finance">💵 قاسە و خەرجی</button><button data-p="debts">👥 قەرزەکان</button><button data-p="returns">↩️ گەڕاوەکان</button><button data-p="history">🧾 مێژوو</button><button data-p="reports">📊 ڕاپۆرت</button>
+</nav><main>
+<section id="home" class="page active"><div class="head"><div><h1>بەخێربێیت 👋</h1><div class="muted">پوختەی دارایی و کۆگای مارکێتەکەت</div></div><button onclick="show('sales')">＋ فرۆشتنی نوێ</button></div>
+<div class="stats"><div class="stat"><span>فرۆشتنی ئەمڕۆ</span><strong id="hSales">٠ د.ع</strong></div><div class="stat"><span>قازانجی ئەمڕۆ</span><strong id="hProfit">٠ د.ع</strong></div><div class="stat"><span>پارەی قاسە</span><strong id="hCash">٠ د.ع</strong></div></div>
+<div class="stats"><div class="stat"><span>ژمارەی کاڵاکان</span><strong id="hProducts">٠</strong></div><div class="stat"><span>قەرزی کڕیاران</span><strong id="hCustDebt">٠ د.ع</strong></div><div class="stat"><span>قەرزی دابینکەران</span><strong id="hSuppDebt">٠ د.ع</strong></div></div>
+<div class="notice">داتاکان لە هەمان ئامێر پاشەکەوت دەبن. بۆ هاوکاتکردنەوەی نێوان ئامێرەکان پێویستە سێرڤەر و هەژمارکردنی پاراستنی داتا زیاد بکرێت.</div></section>
+<section id="products" class="page"><div class="head"><div><h1>📦 کاڵاکان و کۆگا</h1><div class="muted">کاڵا بە دانە، کیلۆ یان گرام</div></div></div>
+<div class="box"><h2 id="pTitle">＋ زیادکردنی کاڵا</h2><form id="pForm"><input type="hidden" id="pid"><div class="grid">
+<div><label>ناوی کاڵا *</label><input id="pn" required></div><div><label>بارکۆد</label><input id="pb"></div><div><label>بەش</label><input id="pc"></div><div><label>یەکە</label><select id="pu"><option>دانە</option><option>کیلۆ</option><option>گرام</option></select></div><div><label>نرخی کڕین *</label><input id="pbuy" type="number" min="0" required></div><div><label>نرخی فرۆشتن *</label><input id="psell" type="number" min="0" required></div><div><label>بڕی کۆگا *</label><input id="pq" type="number" min="0" step="any" required></div><div><label>ئاگادارکردنەوە لە بڕ</label><input id="pm" type="number" min="0" value="5"></div></div><p><button>پاشەکەوتکردن</button> <button type="button" class="secondary" onclick="resetP()">پاککردنەوە</button></p></form></div>
+<div class="panel"><div class="toolbar"><input id="psearch" placeholder="گەڕان بە ناو یان بارکۆد"><select id="pfilter"><option value="all">هەموو</option><option value="low">کەمبوو</option></select></div><div class="tablewrap"><table><thead><tr><th>ناو</th><th>بارکۆد</th><th>یەکە</th><th>کڕین</th><th>فرۆشتن</th><th>بڕ</th><th>کردار</th></tr></thead><tbody id="prows"></tbody></table><div id="pempty" class="empty">هیچ کاڵایەک زیاد نەکراوە.</div></div></div></section>
+<section id="sales" class="page"><div class="head"><div><h1>🛒 فرۆشتن</h1><div class="muted">بارکۆد یان ناوی کاڵا بنووسە</div></div></div><div class="grid"><div style="grid-column:span 2"><label>گەڕان / بارکۆد</label><input id="scan" placeholder="بارکۆد سکەن بکە و Enter دابگرە"></div></div><div class="panel"><h2>کاڵاکان</h2><div id="sellList" class="grid"></div></div><div class="panel"><h2>سەبەتە</h2><div id="cart"></div><div class="sum">کۆی گشتی: <span id="total">٠</span> د.ع</div><div class="grid"><div><label>پارەی وەرگیراو</label><input id="paid" type="number" min="0" placeholder="بەتاڵ = تەواوی پارە"></div><div><label>ناوی کڕیار (بۆ قەرز)</label><input id="buyer" placeholder="ناوی کڕیار"></div></div><p><button onclick="checkout()">تۆمارکردنی فرۆشتن و چاپی وەسڵ</button> <button class="secondary" onclick="cart=[];renderCart()">پاککردنەوەی سەبەتە</button></p></div></section>
+<section id="finance" class="page"><div class="head"><div><h1>💵 قاسە و خەرجی</h1><div class="muted">پارەی هاتوو و چوو</div></div></div><div class="stats"><div class="stat"><span>پارەی قاسە</span><strong id="cashBalance">٠</strong></div><div class="stat"><span>کۆی خەرجی</span><strong id="expenseTotal">٠</strong></div><div class="stat"><span>کۆی پارەی فرۆشتن</span><strong id="incomeTotal">٠</strong></div></div>
+<div class="box"><h2>＋ تۆمارکردنی خەرجی</h2><form id="expenseForm"><div class="grid"><div><label>جۆری خەرجی</label><input id="exName" required placeholder="نموونە: کرێی دوکان"></div><div><label>بڕی پارە (د.ع)</label><input id="exAmount" type="number" min="1" required></div><div><label>تێبینی</label><input id="exNote"></div></div><p><button>تۆمارکردنی خەرجی</button></p></form></div>
+<div class="panel"><h2>مێژووی خەرجی</h2><div class="tablewrap"><table><thead><tr><th>بەروار</th><th>جۆر</th><th>بڕ</th><th>تێبینی</th></tr></thead><tbody id="exRows"></tbody></table><div id="exEmpty" class="empty">خەرجی تۆمار نەکراوە.</div></div></div></section>
+<section id="debts" class="page"><div class="head"><div><h1>👥 بەڕێوەبردنی قەرز</h1><div class="muted">قەرزی کڕیار و دابینکەر</div></div></div><div class="stats"><div class="stat"><span>قەرزی کڕیاران</span><strong id="custTotal">٠</strong></div><div class="stat"><span>قەرزی دابینکەران</span><strong id="suppTotal">٠</strong></div><div class="stat"><span>قەرزی گشتی</span><strong id="allDebt">٠</strong></div></div>
+<div class="box"><h2>＋ زیادکردنی قەرز</h2><form id="debtForm"><div class="grid"><div><label>جۆری قەرز</label><select id="dType"><option value="customer">قەرزی کڕیار (پارەمان لەسەرە)</option><option value="supplier">قەرزی دابینکەر (پارەیان لەسەرمانە)</option></select></div><div><label>ناو</label><input id="dName" required></div><div><label>بڕی قەرز (د.ع)</label><input id="dAmount" type="number" min="1" required></div><div><label>تێبینی</label><input id="dNote"></div></div><p><button>تۆمارکردنی قەرز</button></p></form></div>
+<div class="panel"><h2>لیستی قەرزەکان و پارەدان</h2><div class="tablewrap"><table><thead><tr><th>جۆر</th><th>ناو</th><th>قەرزی ماوە</th><th>بەروار</th><th>پارەدان</th></tr></thead><tbody id="debtRows"></tbody></table><div id="debtEmpty" class="empty">قەرزێک تۆمار نەکراوە.</div></div></div></section>
+<section id="returns" class="page"><div class="head"><div><h1>↩️ گەڕاندنەوەی کاڵا</h1><div class="muted">کاڵای گەڕاوە زیاد دەکاتەوە بۆ کۆگا و پارەی گەڕاوە لە قاسە کەم دەکاتەوە.</div></div></div><div class="box"><form id="returnForm"><div class="grid"><div><label>کاڵا</label><select id="rProduct" required></select></div><div><label>بڕی گەڕاوە</label><input id="rQty" type="number" min="0.001" step="any" required></div><div><label>پارەی گەڕاوە (د.ع)</label><input id="rAmount" type="number" min="0" required></div><div><label>هۆکاری گەڕاندنەوە</label><input id="rReason" placeholder="نموونە: کاڵای خراپ"></div></div><p><button>تۆمارکردنی گەڕاندنەوە</button></p></form></div><div class="panel"><h2>مێژووی گەڕاندنەوە</h2><div class="tablewrap"><table><thead><tr><th>بەروار</th><th>کاڵا</th><th>بڕ</th><th>پارەی گەڕاوە</th><th>هۆکار</th></tr></thead><tbody id="retRows"></tbody></table><div id="retEmpty" class="empty">گەڕاندنەوە تۆمار نەکراوە.</div></div></div></section>
+<section id="history" class="page"><div class="head"><div><h1>🧾 مێژووی فرۆشتن</h1></div></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>ژمارە</th><th>بەروار</th><th>کۆی فرۆشتن</th><th>وەرگیراو</th><th>قەرز</th><th>قازانج</th><th>وەسڵ</th></tr></thead><tbody id="saleRows"></tbody></table><div id="saleEmpty" class="empty">فرۆشتن نییە.</div></div></div></section>
+<section id="reports" class="page"><div class="head"><div><h1>📊 ڕاپۆرتی دارایی</h1></div></div><div class="panel" id="reportBox"></div></section>
+</main></div><div class="toast" id="toast"></div><div id="receipt" style="display:none"></div>
+<script>
+const keys={p:'mp_p3',s:'mp_s3',e:'mp_e3',d:'mp_d3',r:'mp_r3'};function load(k){try{return JSON.parse(localStorage.getItem(keys[k])||'[]')}catch(e){return []}}
+let products=load('p'),sales=load('s'),expenses=load('e'),debts=load('d'),returns=load('r'),cart=[];
+const $=id=>document.getElementById(id),fmt=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:3}),cash=n=>fmt(n)+' د.ع',date=()=>new Date().toLocaleString('en-GB');
+function save(){Object.keys(keys).forEach(k=>localStorage.setItem(keys[k],JSON.stringify({p:products,s:sales,e:expenses,d:debts,r:returns}[k])));renderAll()}
+function msg(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
+function show(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.p===id));if(id==='sales')renderSell()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.p));
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function resetP(){$('pForm').reset();$('pid').value='';$('pTitle').textContent='＋ زیادکردنی کاڵا'}
+$('pForm').onsubmit=e=>{e.preventDefault();let id=$('pid').value,p={id:id||String(Date.now()),name:$('pn').value.trim(),barcode:$('pb').value.trim(),cat:$('pc').value.trim(),unit:$('pu').value,buy:+$('pbuy').value,sell:+$('psell').value,qty:+$('pq').value,min:+$('pm').value};let i=products.findIndex(x=>x.id===id);if(i<0)products.push(p);else products[i]=p;save();resetP();msg('کاڵا پاشەکەوت کرا')};
+function editP(id){let p=products.find(x=>x.id===id);$('pid').value=id;[['pn','name'],['pb','barcode'],['pc','cat'],['pu','unit'],['pbuy','buy'],['psell','sell'],['pq','qty'],['pm','min']].forEach(([a,b])=>$(a).value=p[b]??'');$('pTitle').textContent='دەستکاریکردنی کاڵا';show('products')}
+function delP(id){if(confirm('دڵنیایت؟')){products=products.filter(p=>p.id!==id);save()}}
+function renderProducts(){let q=$('psearch').value.toLowerCase(),f=$('pfilter').value,L=products.filter(p=>(!q||p.name.toLowerCase().includes(q)||p.barcode.toLowerCase().includes(q))&&(f==='all'||p.qty<=p.min));$('prows').innerHTML=L.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.barcode||'—')}</td><td>${p.unit}</td><td>${cash(p.buy)}</td><td>${cash(p.sell)}</td><td>${fmt(p.qty)}</td><td><button class="secondary" onclick="editP('${p.id}')">دەستکاری</button> <button class="danger" onclick="delP('${p.id}')">سڕینەوە</button></td></tr>`).join('');$('pempty').style.display=L.length?'none':'block'}
+$('psearch').oninput=renderProducts;$('pfilter').onchange=renderProducts;
+function renderSell(){let q=$('scan').value.toLowerCase();$('sellList').innerHTML=products.filter(p=>p.qty>0&&(!q||p.name.toLowerCase().includes(q)||p.barcode.toLowerCase().includes(q))).map(p=>`<button class="secondary" onclick="addCart('${p.id}')">${esc(p.name)}<br><small>${cash(p.sell)} / ${p.unit} · ${fmt(p.qty)} ماوە</small></button>`).join('')||'<div class="empty">کاڵا نییە</div>';renderCart()}
+$('scan').oninput=renderSell;$('scan').onkeydown=e=>{if(e.key==='Enter'){let q=$('scan').value.trim().toLowerCase(),p=products.find(x=>x.barcode&&x.barcode.toLowerCase()===q)||products.find(x=>x.name.toLowerCase()===q);if(p)addCart(p.id);else msg('کاڵا نەدۆزرایەوە');$('scan').value='';renderSell()}};
+function addCart(id){let p=products.find(x=>x.id===id),c=cart.find(x=>x.id===id);if(!p||p.qty<=0)return msg('کاڵا لە کۆگا نەماوە');if(c){if(c.qty+1>p.qty)return msg('بڕی کۆگا بەس نییە');c.qty++}else cart.push({id,qty:1});renderCart()}
+function renderCart(){let total=0;$('cart').innerHTML=cart.map(c=>{let p=products.find(x=>x.id===c.id);if(!p)return'';total+=p.sell*c.qty;return `<p>${esc(p.name)} — <input style="width:75px" type="number" min=".001" step="any" value="${c.qty}" onchange="setCart('${c.id}',this.value)"> ${p.unit} × ${cash(p.sell)} <button class="danger" onclick="cart=cart.filter(x=>x.id!=='${c.id}');renderCart()">×</button></p>`}).join('')||'<div class="empty">سەبەتە بەتاڵە</div>';$('total').textContent=fmt(total)}
+function setCart(id,v){let p=products.find(x=>x.id===id),c=cart.find(x=>x.id===id),q=+v;if(q<=0){cart=cart.filter(x=>x.id!==id)}else if(q>p.qty){msg('بڕی کۆگا بەس نییە');c.qty=p.qty}else c.qty=q;renderCart()}
+function checkout(){if(!cart.length)return msg('سەبەتە بەتاڵە');let lines=[],total=0,cost=0;for(let c of cart){let p=products.find(x=>x.id===c.id);if(!p||c.qty>p.qty)return msg('بڕی کاڵا بەس نییە');lines.push({id:p.id,name:p.name,unit:p.unit,qty:c.qty,price:p.sell,buy:p.buy});total+=p.sell*c.qty;cost+=p.buy*c.qty}let paid=$('paid').value===''?total:+$('paid').value;if(paid>total||paid<0)return msg('پارەی وەرگیراو نابێت لە کۆی فرۆشتن زیاتر بێت');let due=total-paid,buyer=$('buyer').value.trim();if(due>0&&!buyer)return msg('بۆ فرۆشتنی بە قەرز ناوی کڕیار بنووسە');lines.forEach(l=>products.find(p=>p.id===l.id).qty-=l.qty);let s={id:Date.now(),date:date(),total,paid,due,buyer,profit:total-cost,lines};sales.unshift(s);if(due)debts.push({id:Date.now()+'d',type:'customer',name:buyer,amount:due,paid:0,note:'قەرزی فرۆشتن #'+s.id,date:date()});save();cart=[];$('paid').value='';$('buyer').value='';receipt(s);show('history');window.print()}
+function receipt(s){$('receipt').style.display='block';$('receipt').innerHTML=`<div style="font-family:Tahoma;text-align:center"><h2>MARKET PRO</h2><p>وەسڵی ژمارە ${s.id}</p><p>${esc(s.date)}</p><hr>${s.lines.map(l=>`<p>${esc(l.name)} ${fmt(l.qty)} ${l.unit} × ${cash(l.price)} = ${cash(l.qty*l.price)}</p>`).join('')}<hr><p>کۆی گشتی: ${cash(s.total)}</p><p>وەرگیراو: ${cash(s.paid)}</p><p>قەرز: ${cash(s.due)}</p><p>سوپاس بۆ کڕینتان</p></div>`}
+function renderHistory(){$('saleRows').innerHTML=sales.map(s=>`<tr><td>${s.id}</td><td>${esc(s.date)}</td><td>${cash(s.total)}</td><td>${cash(s.paid)}</td><td>${cash(s.due)}</td><td>${cash(s.profit)}</td><td><button class="secondary" onclick="receipt(sales.find(x=>x.id===${s.id}));window.print()">چاپ</button></td></tr>`).join('');$('saleEmpty').style.display=sales.length?'none':'block'}
+$('expenseForm').onsubmit=e=>{e.preventDefault();expenses.unshift({name:$('exName').value.trim(),amount:+$('exAmount').value,note:$('exNote').value,date:date()});save();e.target.reset();msg('خەرجی تۆمار کرا')};
+function renderFinance(){let income=sales.reduce((a,s)=>a+s.paid,0),ex=expenses.reduce((a,x)=>a+x.amount,0),ret=returns.reduce((a,x)=>a+x.amount,0),cashbal=income-ex-ret+debts.filter(d=>d.type==='supplier').reduce((a,d)=>a+d.paid,0)-debts.filter(d=>d.type==='customer').reduce((a,d)=>a+d.paid,0);$('cashBalance').textContent=cash(cashbal);$('expenseTotal').textContent=cash(ex);$('incomeTotal').textContent=cash(income);$('exRows').innerHTML=expenses.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.name)}</td><td>${cash(x.amount)}</td><td>${esc(x.note)}</td></tr>`).join('');$('exEmpty').style.display=expenses.length?'none':'block'}
+$('debtForm').onsubmit=e=>{e.preventDefault();debts.unshift({id:Date.now(),type:$('dType').value,name:$('dName').value.trim(),amount:+$('dAmount').value,paid:0,note:$('dNote').value,date:date()});save();e.target.reset();msg('قەرز تۆمار کرا')};
+function payDebt(id){let d=debts.find(x=>x.id===id),left=d.amount-d.paid;if(left<=0)return;let v=prompt('بڕی پارەدان (ماوە: '+fmt(left)+')');if(v===null)return;let n=+v;if(n<=0||n>left)return alert('بڕی پارەدان نادروستە');d.paid+=n;save()}
+function renderDebts(){let c=debts.filter(d=>d.type==='customer').reduce((a,d)=>a+d.amount-d.paid,0),s=debts.filter(d=>d.type==='supplier').reduce((a,d)=>a+d.amount-d.paid,0);$('custTotal').textContent=cash(c);$('suppTotal').textContent=cash(s);$('allDebt').textContent=cash(c+s);$('debtRows').innerHTML=debts.map(d=>`<tr><td>${d.type==='customer'?'کڕیار':'دابینکەر'}</td><td>${esc(d.name)}<br><small>${esc(d.note)}</small></td><td>${cash(d.amount-d.paid)}</td><td>${esc(d.date)}</td><td><button class="secondary" onclick="payDebt(${d.id})">تۆمارکردنی پارەدان</button></td></tr>`).join('');$('debtEmpty').style.display=debts.length?'none':'block'}
+$('returnForm').onsubmit=e=>{e.preventDefault();let p=products.find(x=>x.id===$('rProduct').value),q=+$('rQty').value,a=+$('rAmount').value;if(!p||q<=0)return msg('زانیاری نادروستە');p.qty+=q;returns.unshift({name:p.name,qty:q,unit:p.unit,amount:a,reason:$('rReason').value,date:date()});save();e.target.reset();msg('گەڕاندنەوە تۆمار کرا')};
+function renderReturns(){$('rProduct').innerHTML=products.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');$('retRows').innerHTML=returns.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.name)}</td><td>${fmt(r.qty)} ${r.unit}</td><td>${cash(r.amount)}</td><td>${esc(r.reason)}</td></tr>`).join('');$('retEmpty').style.display=returns.length?'none':'block'}
+function renderHome(){let d=new Date().toLocaleDateString('en-GB'),today=sales.filter(s=>new Date(s.date).toLocaleDateString('en-GB')===d);$('hSales').textContent=cash(today.reduce((a,s)=>a+s.total,0));$('hProfit').textContent=cash(today.reduce((a,s)=>a+s.profit,0));$('hProducts').textContent=fmt(products.length);let incom=sales.reduce((a,s)=>a+s.paid,0),ex=expenses.reduce((a,x)=>a+x.amount,0),ret=returns.reduce((a,x)=>a+x.amount,0);$('hCash').textContent=cash(incom-ex-ret);$('hCustDebt').textContent=cash(debts.filter(x=>x.type==='customer').reduce((a,x)=>a+x.amount-x.paid,0));$('hSuppDebt').textContent=cash(debts.filter(x=>x.type==='supplier').reduce((a,x)=>a+x.amount-x.paid,0))}
+function renderReport(){let revenue=sales.reduce((a,s)=>a+s.total,0),profit=sales.reduce((a,s)=>a+s.profit,0),ex=expenses.reduce((a,x)=>a+x.amount,0),ret=returns.reduce((a,x)=>a+x.amount,0);$('reportBox').innerHTML=`<p>کۆی فرۆشتن: <b>${cash(revenue)}</b></p><p>قازانجی فرۆشتن پێش خەرجی: <b>${cash(profit)}</b></p><p>کۆی خەرجی: <b>${cash(ex)}</b></p><p>پارەی گەڕاوە: <b>${cash(ret)}</b></p><p>قازانجی دوای خەرجی و گەڕاوە: <b>${cash(profit-ex-ret)}</b></p>`}
+function renderAll(){renderProducts();renderHistory();renderFinance();renderDebts();renderReturns();renderHome();renderReport();renderSell()}
+function net(){ $('net').textContent=navigator.onLine?'● ئۆنلاین':'● ئۆفلاین — داتا لە ئامێرەکە پاشەکەوت دەبێت'}addEventListener('online',net);addEventListener('offline',net);net();renderAll();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const CLOUD_CFG='mp_cloud_cfg_v1';
+let cloudClient=null, cloudUser=null, syncTimer=null, syncing=false;
+function openSync(){
+  $('syncPanel').style.display='block';
+  const c=JSON.parse(localStorage.getItem(CLOUD_CFG)||'{}');
+  $('sbUrl').value=c.url||''; $('sbKey').value=c.key||'';
+  $('syncStatus').textContent=cloudUser?'هەژمارەکە پەیوەستە.':'ڕێکخستن بنووسە و بچۆ ژوورەوە.';
+}
+function closeSync(){ $('syncPanel').style.display='none'; }
+function syncMsg(t){$('syncStatus').textContent=t;}
+function saveCloudSettings(){
+  const url=$('sbUrl').value.trim().replace(/\/$/,'');
+  const key=$('sbKey').value.trim();
+  if(!/^https:\/\/.+\.supabase\.co$/.test(url)||!key){syncMsg('تکایە URL و کلیل بە دروستی بنووسە.');return false;}
+  localStorage.setItem(CLOUD_CFG,JSON.stringify({url,key}));
+  cloudClient=null; syncMsg('ڕێکخستن پاشەکەوت کرا. ئێستا هەژمار دروست بکە یان بچۆ ژوورەوە.');
+  return true;
+}
+function getCloud(){
+  if(cloudClient)return cloudClient;
+  const c=JSON.parse(localStorage.getItem(CLOUD_CFG)||'{}');
+  if(!c.url||!c.key||!window.supabase){throw Error('ڕێکخستنی کلاود تەواو نییە یان ئینتەرنێت بەردەست نییە.');}
+  cloudClient=window.supabase.createClient(c.url,c.key);
+  return cloudClient;
+}
+async function cloudAuth(mode){
+  try{
+    if(!localStorage.getItem(CLOUD_CFG)&&!saveCloudSettings())return;
+    const c=getCloud(), email=$('sbEmail').value.trim(), password=$('sbPassword').value;
+    if(!email||!password){syncMsg('ئیمەیڵ و وشەی نهێنی بنووسە.');return;}
+    syncMsg('چاوەڕێ بکە...');
+    const res=mode==='signup'?await c.auth.signUp({email,password}):await c.auth.signInWithPassword({email,password});
+    if(res.error)throw res.error;
+    cloudUser=res.data.user;
+    if(mode==='signup'&&!res.data.session){syncMsg('هەژمار دروست کرا. ئەگەر پشتڕاستکردنەوەی ئیمەیڵ چالاکە، ئیمەیڵەکەت پشتڕاست بکەرەوە و پاشان بچۆ ژوورەوە.');return;}
+    syncMsg('چوویتە ژوورەوە. داتا دەهێنرێتەوە...');
+    await syncNow();
+  }catch(e){syncMsg('هەڵە: '+(e.message||e));}
+}
+function currentPayload(){
+  return {p:products,s:sales,e:expenses,d:debts,r:returns};
+}
+function applyPayload(v){
+  products=Array.isArray(v.p)?v.p:[];
+  sales=Array.isArray(v.s)?v.s:[];
+  expenses=Array.isArray(v.e)?v.e:[];
+  debts=Array.isArray(v.d)?v.d:[];
+  returns=Array.isArray(v.r)?v.r:[];
+  Object.keys(keys).forEach(k=>localStorage.setItem(keys[k],JSON.stringify(currentPayload()[k])));
+  renderAll();
+}
+async function syncNow(){
+  if(syncing)return;
+  try{
+    syncing=true; const c=getCloud();
+    const u=await c.auth.getUser(); cloudUser=u.data.user;
+    if(!cloudUser)throw Error('سەرەتا بچۆ ژوورەوە.');
+    syncMsg('هاوکاتکردن دەکرێت...');
+    const got=await c.from('market_data').select('payload,updated_at').eq('user_id',cloudUser.id).maybeSingle();
+    if(got.error)throw got.error;
+    if(got.data && got.data.payload){
+      const remoteTime=new Date(got.data.updated_at||0).getTime();
+      const localTime=+(localStorage.getItem('mp_last_sync')||0);
+      if(remoteTime>localTime){
+        if(confirm('داتای کلاود نوێترە. دەتەوێت داتای کلاود بێتە جێی داتای ئەم ئامێرە؟ پێشتر پاشەکەوتێک وەربگرە.')){
+          applyPayload(got.data.payload);
+        }
+      }
+    }
+    const saved=await c.from('market_data').upsert({user_id:cloudUser.id,payload:currentPayload(),updated_at:new Date().toISOString()},{onConflict:'user_id'});
+    if(saved.error)throw saved.error;
+    localStorage.setItem('mp_last_sync',String(Date.now()));
+    syncMsg('هاوکاتکردن سەرکەوتوو بوو ✓');
+  }catch(e){syncMsg('هاوکاتکردن سەرکەوتوو نەبوو: '+(e.message||e));}
+  finally{syncing=false;}
+}
+async function cloudLogout(){
+  try{if(cloudClient)await cloudClient.auth.signOut();cloudUser=null;syncMsg('چوویتە دەرەوە. داتای ناوخۆیی لەسەر ئەم ئامێرە دەمێنێتەوە.');}
+  catch(e){syncMsg(e.message||String(e));}
+}
+function queueCloudSync(){
+  if(!localStorage.getItem(CLOUD_CFG))return;
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(async()=>{
+    try{const c=getCloud(),u=await c.auth.getUser();if(u.data.user)await syncNow();}
+    catch(e){}
+  },1800);
+}
+const oldSave=save;
+save=function(){oldSave();queueCloudSync();};
+function backupData(){
+  const data={app:'MARKET PRO',version:1,createdAt:new Date().toISOString(),payload:currentPayload()};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='market-pro-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);
+}
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body></html>
