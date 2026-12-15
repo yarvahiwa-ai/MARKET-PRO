@@ -99,8 +99,11 @@ async function startCameraScan(mode='sales'){
     const hints=new Map();
     hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E]);
     hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
-    barcodeReader=new ZXingBrowser.BrowserMultiFormatReader(hints);
-    barcodeControls=await barcodeReader.decodeFromVideoDevice(undefined,video,(result,error)=>{
+    barcodeReader=new ZXingBrowser.BrowserMultiFormatReader(hints, 350);
+    const cameras=await ZXingBrowser.BrowserCodeReader.listVideoInputDevices();
+    const rearCamera=cameras.find(c=>/back|rear|environment|پشت/i.test(c.label))||cameras[cameras.length-1];
+    const cameraId=rearCamera?rearCamera.deviceId:undefined;
+    barcodeControls=await barcodeReader.decodeFromVideoDevice(cameraId,video,(result,error)=>{
       if(!result)return;
       const code=result.getText().trim(), now=Date.now();
       if(code===lastCameraCode&&now-lastCameraAt<1400)return;
