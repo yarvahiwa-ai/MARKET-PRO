@@ -85,6 +85,7 @@ function renderAll(){renderProducts();renderHistory();renderFinance();renderDebt
 function net(){ $('net').textContent=navigator.onLine?'● ئۆنلاین':'● ئۆفلاین — داتا لە ئامێرەکە پاشەکەوت دەبێت'}addEventListener('online',net);addEventListener('offline',net);net();renderAll();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
 <script>
 let barcodeReader=null, barcodeControls=null, lastCameraCode='', lastCameraAt=0, barcodeScanMode='sales';
@@ -95,7 +96,10 @@ async function startCameraScan(mode='sales'){
   if(!window.ZXingBrowser||!window.ZXingBrowser.BrowserMultiFormatReader){status.textContent='پشکنەری بارکۆد بارنەبوو. ئینتەرنێت بپشکنە و پەڕەکە نوێ بکەرەوە.';return;}
   try{
     video.style.display='block'; status.textContent='کامێرا چالاک دەکرێت... ڕێگەپێدان بدە.';
-    barcodeReader=new ZXingBrowser.BrowserMultiFormatReader();
+    const hints=new Map();
+    hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E]);
+    hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
+    barcodeReader=new ZXingBrowser.BrowserMultiFormatReader(hints);
     barcodeControls=await barcodeReader.decodeFromVideoDevice(undefined,video,(result,error)=>{
       if(!result)return;
       const code=result.getText().trim(), now=Date.now();
