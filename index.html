@@ -38,7 +38,7 @@
 <div class="box"><h2 id="pTitle">＋ زیادکردنی کاڵا</h2><form id="pForm"><input type="hidden" id="pid"><div class="grid">
 <div><label>ناوی کاڵا *</label><input id="pn" required></div><div><label>بارکۆد</label><input id="pb"></div><div><label>بەش</label><input id="pc"></div><div><label>یەکە</label><select id="pu"><option>دانە</option><option>کیلۆ</option><option>گرام</option></select></div><div><label>نرخی کڕین *</label><input id="pbuy" type="number" min="0" required></div><div><label>نرخی فرۆشتن *</label><input id="psell" type="number" min="0" required></div><div><label>بڕی کۆگا *</label><input id="pq" type="number" min="0" step="any" required></div><div><label>ئاگادارکردنەوە لە بڕ</label><input id="pm" type="number" min="0" value="5"></div></div><p><button>پاشەکەوتکردن</button> <button type="button" class="secondary" onclick="resetP()">پاککردنەوە</button></p></form></div>
 <div class="panel"><div class="toolbar"><input id="psearch" placeholder="گەڕان بە ناو یان بارکۆد"><select id="pfilter"><option value="all">هەموو</option><option value="low">کەمبوو</option></select></div><div class="tablewrap"><table><thead><tr><th>ناو</th><th>بارکۆد</th><th>یەکە</th><th>کڕین</th><th>فرۆشتن</th><th>بڕ</th><th>کردار</th></tr></thead><tbody id="prows"></tbody></table><div id="pempty" class="empty">هیچ کاڵایەک زیاد نەکراوە.</div></div></div></section>
-<section id="sales" class="page"><div class="head"><div><h1>🛒 فرۆشتن</h1><div class="muted">بارکۆد یان ناوی کاڵا بنووسە</div></div></div><div class="grid"><div style="grid-column:span 2"><label>گەڕان / بارکۆد</label><input id="scan" placeholder="بارکۆد سکەن بکە و Enter دابگرە"></div></div><div class="panel"><h2>کاڵاکان</h2><div id="sellList" class="grid"></div></div><div class="panel"><h2>سەبەتە</h2><div id="cart"></div><div class="sum">کۆی گشتی: <span id="total">٠</span> د.ع</div><div class="grid"><div><label>پارەی وەرگیراو</label><input id="paid" type="number" min="0" placeholder="بەتاڵ = تەواوی پارە"></div><div><label>ناوی کڕیار (بۆ قەرز)</label><input id="buyer" placeholder="ناوی کڕیار"></div></div><p><button onclick="checkout()">تۆمارکردنی فرۆشتن و چاپی وەسڵ</button> <button class="secondary" onclick="cart=[];renderCart()">پاککردنەوەی سەبەتە</button></p></div></section>
+<section id="sales" class="page"><div class="head"><div><h1>🛒 فرۆشتن</h1><div class="muted">بارکۆد یان ناوی کاڵا بنووسە</div></div></div><div class="grid"><div style="grid-column:span 2"><label>گەڕان / بارکۆد</label><input id="scan" placeholder="بارکۆد سکەن بکە یان ناوی کاڵا بنووسە"></div></div><div class="panel"><button type="button" onclick="startCameraScan()">📷 سکانی بارکۆد بە کامێرا</button> <button type="button" class="secondary" onclick="stopCameraScan()">وەستاندنی کامێرا</button><p id="cameraStatus" class="muted">بۆ سکانی بارکۆد، کامێرا چالاک بکە.</p><video id="barcodeVideo" playsinline style="display:none;width:100%;max-width:420px;border-radius:12px;background:#111"></video></div><div class="panel"><h2>کاڵاکان</h2><div id="sellList" class="grid"></div></div><div class="panel"><h2>سەبەتە</h2><div id="cart"></div><div class="sum">کۆی گشتی: <span id="total">٠</span> د.ع</div><div class="grid"><div><label>پارەی وەرگیراو</label><input id="paid" type="number" min="0" placeholder="بەتاڵ = تەواوی پارە"></div><div><label>ناوی کڕیار (بۆ قەرز)</label><input id="buyer" placeholder="ناوی کڕیار"></div></div><p><button onclick="checkout()">تۆمارکردنی فرۆشتن و چاپی وەسڵ</button> <button class="secondary" onclick="cart=[];renderCart()">پاککردنەوەی سەبەتە</button></p></div></section>
 <section id="finance" class="page"><div class="head"><div><h1>💵 قاسە و خەرجی</h1><div class="muted">پارەی هاتوو و چوو</div></div></div><div class="stats"><div class="stat"><span>پارەی قاسە</span><strong id="cashBalance">٠</strong></div><div class="stat"><span>کۆی خەرجی</span><strong id="expenseTotal">٠</strong></div><div class="stat"><span>کۆی پارەی فرۆشتن</span><strong id="incomeTotal">٠</strong></div></div>
 <div class="box"><h2>＋ تۆمارکردنی خەرجی</h2><form id="expenseForm"><div class="grid"><div><label>جۆری خەرجی</label><input id="exName" required placeholder="نموونە: کرێی دوکان"></div><div><label>بڕی پارە (د.ع)</label><input id="exAmount" type="number" min="1" required></div><div><label>تێبینی</label><input id="exNote"></div></div><p><button>تۆمارکردنی خەرجی</button></p></form></div>
 <div class="panel"><h2>مێژووی خەرجی</h2><div class="tablewrap"><table><thead><tr><th>بەروار</th><th>جۆر</th><th>بڕ</th><th>تێبینی</th></tr></thead><tbody id="exRows"></tbody></table><div id="exEmpty" class="empty">خەرجی تۆمار نەکراوە.</div></div></div></section>
@@ -85,7 +85,34 @@ function renderAll(){renderProducts();renderHistory();renderFinance();renderDebt
 function net(){ $('net').textContent=navigator.onLine?'● ئۆنلاین':'● ئۆفلاین — داتا لە ئامێرەکە پاشەکەوت دەبێت'}addEventListener('online',net);addEventListener('offline',net);net();renderAll();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/@zxing/browser@0.1.5/umd/index.min.js"></script>
 <script>
+let barcodeReader=null, barcodeControls=null, lastCameraCode='', lastCameraAt=0;
+async function startCameraScan(){
+  const video=$('barcodeVideo'), status=$('cameraStatus');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){status.textContent='کامێرا لەم وێبگەڕەدا پشتگیری ناکرێت. Chrome نوێ بکەرەوە.';return;}
+  if(!window.ZXingBrowser||!window.ZXingBrowser.BrowserMultiFormatReader){status.textContent='پشکنەری بارکۆد بارنەبوو. ئینتەرنێت بپشکنە و پەڕەکە نوێ بکەرەوە.';return;}
+  try{
+    video.style.display='block'; status.textContent='کامێرا چالاک دەکرێت... ڕێگەپێدان بدە.';
+    barcodeReader=new ZXingBrowser.BrowserMultiFormatReader();
+    barcodeControls=await barcodeReader.decodeFromVideoDevice(undefined,video,(result,error)=>{
+      if(!result)return;
+      const code=result.getText().trim(), now=Date.now();
+      if(code===lastCameraCode&&now-lastCameraAt<1400)return;
+      lastCameraCode=code;lastCameraAt=now;
+      const p=products.find(x=>x.barcode&&x.barcode.trim()===code);
+      if(p){addCart(p.id);status.textContent='زیادکرا بۆ سەبەتە: '+p.name+' ('+code+')';}
+      else{$('scan').value=code;renderSell();status.textContent='ئەم بارکۆدە لە کاڵاکاندا نییە: '+code+' — سەرەتا کاڵاکە تۆمار بکە.';}
+    });
+    status.textContent='کامێرا ئامادەیە؛ بارکۆدەکە لە ناو چوارچێوەی کامێرا دابنێ.';
+  }catch(e){status.textContent='نەتوانرا کامێرا بکرێتەوە: '+(e.message||e);stopCameraScan();}
+}
+function stopCameraScan(){
+  try{if(barcodeControls)barcodeControls.stop();}catch(e){}
+  barcodeControls=null;barcodeReader=null;
+  const v=$('barcodeVideo');if(v){if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null;}v.style.display='none';}
+  const st=$('cameraStatus');if(st)st.textContent='کامێرا وەستێنرا.';
+}
 const CLOUD_CFG='mp_cloud_cfg_v1';
 let cloudClient=null, cloudUser=null, syncTimer=null, syncing=false;
 function openSync(){
