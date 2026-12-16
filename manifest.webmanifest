@@ -9,7 +9,7 @@
   "dir": "rtl",
   "icons": [
     {
-      "src": "./market-pro-icon.svg",
+      "src": "./market-pro-icon-v2.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
