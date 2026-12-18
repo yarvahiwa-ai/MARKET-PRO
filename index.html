@@ -89,7 +89,7 @@ body.dark{--bg:#111918;--ink:#f1eee5;--muted:#b5bdb4;--line:#37423c;background:v
       </div>
     </div>
     <div class="layout"><nav>
-<button class="active" data-p="home">🏠 سەرەکی</button><button data-p="products">📦 کاڵاکان</button><button data-p="sales">🛒 فرۆشتن</button><button data-p="finance">💵 قاسە و خەرجی</button><button data-p="debts">👥 قەرزەکان</button><button data-p="returns">↩️ گەڕاوەکان</button><button data-p="history">🧾 مێژوو</button><button data-p="reports">📊 ڕاپۆرت</button><button data-p="purchases">🧾 کڕین</button><button data-p="warehouses">🏬 کۆگاکان</button><button data-p="closing">💰 داخستنی قاسە</button><button data-p="staff">👨‍💼 کارمەندان</button><button data-p="customers">👤 کڕیاران</button><button data-p="assistant">🤖 یاریدەدەری زیرەک</button>
+<button class="active" data-p="home">🏠 سەرەکی</button><button data-p="products">📦 کاڵاکان</button><button data-p="inventory">📋 جەردی کۆگا</button><button data-p="sales">🛒 فرۆشتن</button><button data-p="finance">💵 قاسە و خەرجی</button><button data-p="debts">👥 قەرزەکان</button><button data-p="returns">↩️ گەڕاوەکان</button><button data-p="history">🧾 مێژوو</button><button data-p="reports">📊 ڕاپۆرت</button><button data-p="purchases">🧾 کڕین</button><button data-p="warehouses">🏬 کۆگاکان</button><button data-p="closing">💰 داخستنی قاسە</button><button data-p="staff">👨‍💼 کارمەندان</button><button data-p="customers">👤 کڕیاران</button><button data-p="assistant">🤖 یاریدەدەری زیرەک</button>
 </nav><main>
 <section id="home" class="page active"><div class="head"><div><h1>بەخێربێیت 👋</h1><div class="muted">پوختەی دارایی و کۆگای مارکێتەکەت</div></div></div>
 <div class="stats"><div class="stat"><span>فرۆشتنی ئەمڕۆ</span><strong id="hSales">٠ د.ع</strong></div><div class="stat"><span>قازانجی ئەمڕۆ</span><strong id="hProfit">٠ د.ع</strong></div><div class="stat"><span>پارەی قاسە</span><strong id="hCash">٠ د.ع</strong></div></div>
@@ -122,7 +122,16 @@ body.dark{--bg:#111918;--ink:#f1eee5;--muted:#b5bdb4;--line:#37423c;background:v
 <section id="closing" class="page"><div class="head"><h1>💰 داخستنی قاسەی ڕۆژانە</h1></div><div class="box"><div class="stats"><div class="stat"><span>پارەی چاوەڕوانکراو</span><strong id="expectedCash">٠</strong></div><div class="stat"><span>فرۆشتنی ئەمڕۆ</span><strong id="todaySalesCash">٠</strong></div></div><form id="closingForm"><div class="grid"><div><label>پارەی ڕاستەقینەی قاسە</label><input id="actualCash" type="number" min="0" required></div><div><label>تێبینی</label><input id="closingNote"></div></div><p><button>داخستنی قاسە</button></p></form></div><div class="panel"><h2>مێژووی داخستن</h2><div id="closingRows"></div></div></section>
 <section id="staff" class="page"><div class="head"><h1>👨‍💼 کارمەندان و مۆڵەتەکان</h1></div><div class="box"><form id="staffForm"><div class="grid"><div><label>ناوی کارمەند</label><input id="staffName" required></div><div><label>ناوی بەکارهێنەر</label><input id="staffUser" required></div><div><label>PIN / وشەی نهێنی</label><input id="staffPin" type="password" minlength="4" required></div><div><label>ڕۆڵ</label><select id="staffRole"><option value="cashier">فرۆشیار</option><option value="admin">بەڕێوەبەر</option></select></div></div><p><button>زیادکردنی کارمەند</button></p></form></div><div class="panel"><h2>لیستی کارمەندان</h2><div id="staffRows"></div></div><div class="notice">هەژمارەکان لەسەر ئەم ئامێرە کار دەکەن؛ بۆ هاوبەشکردنی هەژمارەکان لە نێوان ئامێرەکان پێویستی بە ڕێکخستنی سێرڤەر هەیە.</div></section>
 <section id="reports" class="page"><div class="head"><div><h1>📊 ڕاپۆرتی دارایی و فرۆشتن</h1></div></div><div class="panel"><h2>ماوەی ڕاپۆرت</h2><div class="grid"><div><label>لە بەروار</label><input type="date" id="reportFrom"></div><div><label>تا بەروار</label><input type="date" id="reportTo"></div></div><p><button type="button" onclick="renderReport()">نوێکردنەوەی ڕاپۆرت</button> <button type="button" class="secondary" onclick="$('reportFrom').value='';$('reportTo').value='';renderReport()">هەموو ماوە</button></p></div><div class="panel" id="reportBox"></div></section>
-</main></div><div class="toast" id="toast"></div><div id="receipt" style="display:none"></div><div id="lockScreen" style="display:none;position:fixed;inset:0;background:#101718f5;z-index:1000;align-items:center;justify-content:center;padding:20px"><div class="panel" style="width:min(100%,380px);text-align:center"><h2>🔒 MARKET PRO قفڵکراوە</h2><p class="muted">PIN ـەکەت بنووسە بۆ کردنەوە</p><input id="unlockPin" type="password" inputmode="numeric" placeholder="PIN"><button style="width:100%;margin-top:12px" onclick="unlockApp()">کردنەوە</button><p id="lockError" class="muted"></p></div></div></div>
+<section id="inventory" class="page">
+<div class="head"><div><h1>📋 جەردی کۆگا</h1><div class="muted">جەردی ڕاستەقینە بەبێ وەستاندنی فرۆشتن</div></div><button class="secondary" onclick="show('products')">گەڕانەوە</button></div>
+<div class="notice">لە کاتی جەرددا فرۆشتن بەردەوام دەبێت. لە کۆتاییدا تەنها جیاوازیی جەرد لەسەر بڕی ئێستای کۆگا جێبەجێ دەکرێت؛ فرۆشتنی ماوەی جەرد لەناو ناچێت.</div>
+<div class="panel"><div class="inline"><div><label>ناوی جەرد</label><input id="invName" placeholder="بۆ نموونە: جەردی گشتیی کۆگا"></div><div><label>بەش</label><select id="invCategory"><option value="">هەموو بەشەکان</option></select></div><button onclick="startInventory()">＋ دەستپێکردنی جەرد</button></div><p class="muted">جەردێکی نوێ دروست بکە؛ دەتوانیت بەش بە بەشیش جەرد بکەیت.</p></div>
+<div class="panel" id="invWork" style="display:none"><h2 id="invTitle">جەردی چالاک</h2><div class="stats"><div class="stat"><span>کاڵای ژمێردراو</span><strong id="invDone">0</strong></div><div class="stat"><span>کۆی کاڵاکان</span><strong id="invTotal">0</strong></div><div class="stat"><span>ماوە بۆ ژماردن</span><strong id="invRemain">0</strong></div></div>
+<div class="inline"><div><label>سکانکردنی بارکۆد یان گەڕان بە ناو</label><input id="invSearch" placeholder="بارکۆد سکان بکە یان ناوی کاڵا بنووسە" autocomplete="off"></div><button class="secondary" onclick="invScanSearch()">گەڕان</button></div><div id="invMatches" class="tablewrap"></div>
+<div class="tablewrap"><table><thead><tr><th>کاڵا</th><th>بڕی سیستەم لە دەستپێک</th><th>بڕی ڕاستەقینە</th><th>جیاوازی</th><th>کردار</th></tr></thead><tbody id="invRows"></tbody></table></div>
+<div class="toolbar"><button onclick="finishInventory()">✓ تەواوکردنی جەرد و ڕێکخستنی کۆگا</button><button class="secondary" onclick="renderInventory()">نوێکردنەوە</button></div></div>
+<div class="panel"><h2>📚 مێژووی جەردەکان</h2><div id="invHistory"></div></div>
+</section></main></div><div class="toast" id="toast"></div><div id="receipt" style="display:none"></div><div id="lockScreen" style="display:none;position:fixed;inset:0;background:#101718f5;z-index:1000;align-items:center;justify-content:center;padding:20px"><div class="panel" style="width:min(100%,380px);text-align:center"><h2>🔒 MARKET PRO قفڵکراوە</h2><p class="muted">PIN ـەکەت بنووسە بۆ کردنەوە</p><input id="unlockPin" type="password" inputmode="numeric" placeholder="PIN"><button style="width:100%;margin-top:12px" onclick="unlockApp()">کردنەوە</button><p id="lockError" class="muted"></p></div></div></div>
 <script>
 async function hashPin(pin){const d=new TextEncoder().encode(String(pin));const h=await crypto.subtle.digest('SHA-256',d);return Array.from(new Uint8Array(h)).map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function loginGate(){const u=$('loginUser').value.trim(),p=$('loginPin').value;if(!u||p.length<4)return alert('ناو و PIN ی لانیکەم ٤ ژمارە بنووسە');if(!staff.length){staff.push({id:Date.now(),name:u,username:u,hash:await hashPin(p),role:'admin'});persistExtra()}const x=staff.find(v=>v.username.toLowerCase()===u.toLowerCase());if(!x||x.hash!==await hashPin(p))return alert('ناوی بەکارهێنەر یان PIN هەڵەیە');activeStaff=x;resetLockTimer();$('welcomeScreen').style.display='none';$('appShell').classList.add('entered');applyRole();show(x.role==='admin'?'home':'sales');window.scrollTo(0,0)}
@@ -364,7 +373,60 @@ function printProductLabels(){
   const w=window.open('','_blank');
   if(!w)return msg('ڕێگە بە پەنجەرەی چاپ بدە');
   const rows=products.map(p=>'<div class="tag"><b>'+esc(p.name)+'</b><div class="price">'+cash(p.sell)+'</div><div>'+esc(p.barcode||'—')+'</div><small>MARKET PRO</small></div>').join('');
-  w.document.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>لیبڵی کاڵاکان</title><style>body{font-family:Tahoma;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tag{border:1px dashed #555;padding:12px;text-align:center;break-inside:avoid}.price{font-size:19px;font-weight:bold;margin:8px}</style></head><body>'+rows+'</body></html>');
+  w.document.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>لیبڵی کاڵاکان</title><style>body{font-family:Tahoma;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tag{border:1px dashed #555;padding:12px;text-align:center;break-inside:avoid}.price{font-size:19px;font-weight:bold;margin:8px}</style></head><body>'+rows+'<script>
+// MARKET PRO — Physical stocktaking module
+let inventorySessions=JSON.parse(localStorage.getItem('mp_inventory_sessions_v1')||'[]');
+let activeInventoryId=null;
+function persistInventory(){localStorage.setItem('mp_inventory_sessions_v1',JSON.stringify(inventorySessions))}
+const _currentPayloadInventory=currentPayload;
+currentPayload=function(){return {..._currentPayloadInventory(),inventorySessions}};
+const _applyPayloadInventory=applyPayload;
+applyPayload=function(v){_applyPayloadInventory(v);if(Array.isArray(v.inventorySessions)){inventorySessions=v.inventorySessions;persistInventory()}};
+function inventoryActive(){return inventorySessions.find(x=>x.id===activeInventoryId&&x.status==='open')}
+function startInventory(){
+ const cat=$('invCategory').value,name=$('invName').value.trim()||'جەردی کۆگا';
+ const items=products.filter(p=>!cat||p.cat===cat).map(p=>({productId:p.id,name:p.name,barcode:p.barcode||'',unit:p.unit||'دانە',systemQty:Number(p.qty||0),countedQty:null,cat:p.cat||'',warehouse:p.warehouse||'کۆگای سەرەکی'}));
+ if(!items.length)return msg('هیچ کاڵایەک بۆ جەرد نییە');
+ if(inventoryActive()&&!confirm('جەردێکی کراوە هەیە. دەتەوێت جەردێکی نوێ دەست پێ بکەیت؟'))return;
+ const s={id:String(Date.now()),name,category:cat,createdAt:date(),status:'open',items};
+ inventorySessions.unshift(s);activeInventoryId=s.id;persistInventory();$('invWork').style.display='block';$('invSearch').value='';renderInventory();msg('جەرد دەستی پێکرد');
+}
+function invScanSearch(){
+ const q=$('invSearch').value.trim().toLowerCase();if(!q)return;
+ const s=inventoryActive();if(!s)return msg('سەرەتا جەردێک دەست پێ بکە');
+ let found=s.items.filter(x=>String(x.barcode).toLowerCase()===q);
+ if(!found.length)found=s.items.filter(x=>x.name.toLowerCase().includes(q));
+ if(!found.length){$('invMatches').innerHTML='<div class="empty">کاڵاکە لەم جەردەدا نییە.</div>';return}
+ $('invMatches').innerHTML=found.map(x=>'<div class="inline" style="padding:8px;border-bottom:1px solid var(--line)"><div><b>'+esc(x.name)+'</b><div class="muted">'+esc(x.barcode||'بێ بارکۆد')+' • بڕی سیستەم: '+fmt(x.systemQty)+'</div></div><button onclick="countInventoryItem(\''+String(x.productId).replace(/'/g,"\\'")+'\')">ژماردن</button></div>').join('');
+ if(found.length===1)countInventoryItem(found[0].productId);
+}
+function countInventoryItem(id){
+ const s=inventoryActive(),x=s&&s.items.find(a=>String(a.productId)===String(id));if(!x)return;
+ const v=prompt('بڕی ڕاستەقینەی '+x.name+' ('+x.unit+') بنووسە:',x.countedQty===null?'':String(x.countedQty));
+ if(v===null)return;const n=Number(v);if(v.trim()===''||!Number.isFinite(n)||n<0)return alert('تکایە بڕێکی دروست بنووسە');
+ x.countedQty=n;persistInventory();$('invSearch').value='';$('invMatches').innerHTML='';renderInventory();msg('ژمارەکە تۆمارکرا');
+}
+function renderInventory(){
+ const cats=[...new Set(products.map(p=>p.cat).filter(Boolean))],sel=$('invCategory'),old=sel.value;sel.innerHTML='<option value="">هەموو بەشەکان</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');sel.value=old;
+ const s=inventoryActive();$('invWork').style.display=s?'block':'none';
+ if(s){$('invTitle').textContent=s.name+' — '+s.createdAt;const done=s.items.filter(x=>x.countedQty!==null).length;$('invDone').textContent=fmt(done);$('invTotal').textContent=fmt(s.items.length);$('invRemain').textContent=fmt(s.items.length-done);
+ $('invRows').innerHTML=s.items.map(x=>'<tr><td>'+esc(x.name)+'<div class="muted">'+esc(x.barcode||'')+'</div></td><td>'+fmt(x.systemQty)+'</td><td>'+(x.countedQty===null?'<span class="pill warn">هێشتا نەژمێردراوە</span>':fmt(x.countedQty))+'</td><td>'+(x.countedQty===null?'—':fmt(x.countedQty-x.systemQty))+'</td><td><button class="secondary" onclick="countInventoryItem(\''+String(x.productId).replace(/'/g,"\\'")+'\')">ژماردن / دەستکاری</button></td></tr>').join('');
+ }
+ $('invHistory').innerHTML=inventorySessions.map(x=>'<div class="inline" style="padding:10px;border-bottom:1px solid var(--line)"><div><b>'+esc(x.name)+'</b><div class="muted">'+esc(x.createdAt)+' • '+(x.status==='open'?'کراوە':'تەواو')+' • '+fmt(x.items.length)+' کاڵا</div></div><button class="secondary" onclick="openInventory(\''+x.id+'\')">بینین</button>'+(x.status==='open'?' <button class="danger" onclick="deleteInventory(\''+x.id+'\')">سڕینەوە</button>':'')+'</div>').join('')||'<div class="empty">هێشتا جەردێک تۆمار نەکراوە.</div>';
+}
+function openInventory(id){const s=inventorySessions.find(x=>x.id===id);if(!s)return;if(s.status==='open'){activeInventoryId=id;$('invWork').style.display='block'}else{const rows=s.items.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+fmt(x.systemQty)+'</td><td>'+fmt(x.countedQty)+'</td><td>'+fmt(x.delta||0)+'</td></tr>').join('');alert('جەرد: '+s.name+'\n'+s.createdAt+'\nکاڵاکان: '+s.items.length+'\n'+s.items.filter(x=>x.delta).length+' کاڵا جیاوازییان هەبوو.')}renderInventory()}
+function deleteInventory(id){if(!confirm('جەردی کراوە بسڕدرێتەوە؟'))return;inventorySessions=inventorySessions.filter(x=>x.id!==id);if(activeInventoryId===id)activeInventoryId=null;persistInventory();renderInventory()}
+function finishInventory(){
+ const s=inventoryActive();if(!s)return;
+ const missing=s.items.filter(x=>x.countedQty===null);if(missing.length&&!confirm(missing.length+' کاڵا هێشتا نەژمێردراون. دەتەوێت تەنها ئەو کاڵایانەی ژمێردراون جێبەجێ بکەیت؟'))return;
+ if(!confirm('دڵنیایت؟ جیاوازییەکان لەسەر بڕی ئێستای کۆگا جێبەجێ دەکرێن. فرۆشتنی ماوەی جەرد پارێزراو دەمێنێتەوە.'))return;
+ let changed=0;
+ s.items.filter(x=>x.countedQty!==null).forEach(x=>{const p=products.find(a=>String(a.id)===String(x.productId));if(!p)return;const delta=Number(x.countedQty)-Number(x.systemQty);x.delta=delta;if(delta){p.qty=Math.max(0,Number(p.qty||0)+delta);stockMoves.unshift({id:Date.now()+changed,date:date(),productId:p.id,name:p.name,type:delta>0?'in':'out',qty:Math.abs(delta),note:'ڕێکخستنی جەرد: '+s.name});changed++}});
+ s.status='done';s.finishedAt=date();activeInventoryId=null;persistInventory();save();renderInventory();msg('جەرد تەواو بوو؛ '+changed+' کاڵا ڕێکخران');
+}
+$('invSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();invScanSearch()}});
+const _showInventory=show;show=function(id){_showInventory(id);if(id==='inventory')renderInventory()};
+</script></body></html>');
   w.document.close();w.focus();setTimeout(()=>w.print(),300);
 }
 (function(){
